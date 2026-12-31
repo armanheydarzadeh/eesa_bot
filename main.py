@@ -44,7 +44,6 @@ from services.reminder_service import process_event_reminders
 
 
 
-
 bot = telebot.TeleBot(
     BOT_TOKEN,
     use_class_middlewares=True
@@ -523,33 +522,35 @@ def handle_cancel_announcement_management(call):
         call
     )
 
-scheduler = BackgroundScheduler(
-    timezone=ZoneInfo("Asia/Tehran")
-)
+def run_bot():
 
-scheduler.add_job(
-    process_event_reminders,
-    trigger="interval",
-    minutes=1,
-    args=[bot],
-    id="event_reminders",
-    replace_existing=True,
-    max_instances=1,
-    coalesce=True,
-    misfire_grace_time=60
-)
+    scheduler = BackgroundScheduler(
+        timezone=ZoneInfo("Asia/Tehran")
+    )
 
-scheduler.start()
+    scheduler.add_job(
+        process_event_reminders,
+        trigger="interval",
+        minutes=1,
+        args=[bot],
+        id="event_reminders",
+        replace_existing=True,
+        max_instances=1,
+        coalesce=True,
+        misfire_grace_time=60
+    )
 
-print("Event reminder scheduler started.")
-print("Reminder scheduler is waiting for its first execution.")
+    scheduler.start()
 
-try:
-    bot.infinity_polling()
+    print("Event reminder scheduler started.")
+    print("Reminder scheduler is waiting for its first execution.")
 
-finally:
-    scheduler.shutdown(wait=False)
-    print("Event reminder scheduler stopped.")
+    try:
+        bot.infinity_polling()
+
+    finally:
+        scheduler.shutdown(wait=False)
+        print("Event reminder scheduler stopped.")
 
 
 
